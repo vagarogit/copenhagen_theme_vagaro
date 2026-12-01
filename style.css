@@ -2478,6 +2478,15 @@ select:focus {
   padding: 30px 0;
 }
 
+#contact-support {
+  scroll-margin-top: 8rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#contact-support:target) {
+    scroll-behavior: smooth;
+  }
+}
 /***** Recent activity *****/
 .recent-activity-header {
   margin-bottom: 10px;

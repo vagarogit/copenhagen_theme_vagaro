@@ -5,6 +5,7 @@ import { ChevronRightIcon } from "@radix-ui/react-icons";
 import classNames from "classnames";
 
 import { PropTypes } from "prop-types";
+import { getContactSupportHref } from "../contactSupportLink";
 
 const NavigationMenuDemo = ({ navigationData = {} }) => {
   const {
@@ -361,7 +362,7 @@ const NavigationMenuDemo = ({ navigationData = {} }) => {
         name: "Call Support",
         description:
           "Our dedicated support team is here to help you with any questions or issues you may have.",
-        href: "https://support.vagaro.com/hc/en-us#contact-support",
+        href: getContactSupportHref(),
         icon: (
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -430,8 +431,11 @@ const NavigationMenuDemo = ({ navigationData = {} }) => {
             <a
               key={item.name}
               href={item.href}
-              target="_blank"
+              target={item.href.startsWith("#") ? "_self" : "_blank"}
               rel="noopener noreferrer"
+              onClick={() => {
+                if (item.href.startsWith("#")) setActiveMenu("");
+              }}
               className="group relative flex items-center gap-6 rounded-lg border border-gray-200 p-3 text-sm hover:bg-gray-50 sm:p-6 transition-colors"
             >
               <div className="flex size-11 flex-none items-center justify-center rounded-lg bg-gray-100 group-hover:bg-white text-gray-700 group-hover:text-primary transition-colors">

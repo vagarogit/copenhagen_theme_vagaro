@@ -2,6 +2,7 @@
 import * as React from "react";
 import classNames from "classnames";
 import { PropTypes } from "prop-types";
+import { getContactSupportHref } from "../contactSupportLink";
 
 // Shared by the top-level Multi-location row and its panel's overview link.
 const MULTI_LOCATION_ICON =
@@ -274,7 +275,7 @@ const MobileNavigation = ({
     const supportItems = [
       {
         name: "Call Support",
-        href: "https://support.vagaro.com/hc/en-us#contact-support",
+        href: getContactSupportHref(),
       },
       {
         name: "Support Articles",
@@ -296,7 +297,7 @@ const MobileNavigation = ({
           <a
             key={item.name}
             href={item.href}
-            target="_blank"
+            target={item.href.startsWith("#") ? "_self" : "_blank"}
             rel="noopener noreferrer"
             className="flex items-center justify-center h-40 rounded-lg border border-gray-200 bg-white text-center hover:bg-gray-50 transition-colors"
             onClick={onClose}

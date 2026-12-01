@@ -84,3 +84,14 @@
   border-top: 1px solid $low-contrast-border-color;
   padding: 30px 0;
 }
+
+// Clear the sticky navigation when following a link to this section.
+#contact-support {
+  scroll-margin-top: 8rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#contact-support:target) {
+    scroll-behavior: smooth;
+  }
+}
