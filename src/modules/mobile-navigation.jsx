@@ -3,6 +3,7 @@ import * as React from "react";
 import classNames from "classnames";
 import { PropTypes } from "prop-types";
 import { getContactSupportHref } from "../contactSupportLink";
+import { groupFeatures } from "./feature-menu";
 
 // Shared by the top-level Multi-location row and its panel's overview link.
 const MULTI_LOCATION_ICON =
@@ -190,62 +191,11 @@ const MobileNavigation = ({
       );
     }
 
-    // Group features into categories (same logic as desktop)
-    const categories = {
-      "RUN YOUR BUSINESS": [],
-      "GROW YOUR BUSINESS": [],
-      "SIMPLIFY PAYMENTS": [],
-      "ELEVATE CLIENT EXPERIENCE": [],
-      "BUILD YOUR BRAND": [],
-    };
-
-    features.forEach((item) => {
-      const itemName = item.name.toLowerCase();
-
-      if (
-        itemName.includes("calendar") ||
-        itemName.includes("payroll") ||
-        itemName.includes("e-prescribe") ||
-        itemName.includes("reports") ||
-        itemName.includes("rent collection") ||
-        itemName.includes("vagaro ai") ||
-        itemName.includes("forms")
-      ) {
-        categories["RUN YOUR BUSINESS"].push(item);
-      } else if (
-        itemName.includes("marketplace") ||
-        itemName.includes("online store") ||
-        itemName.includes("memberships") ||
-        itemName.includes("inventory") ||
-        itemName.includes("vagaro capital")
-      ) {
-        categories["GROW YOUR BUSINESS"].push(item);
-      } else if (
-        itemName.includes("paypro") ||
-        itemName.includes("pos") ||
-        itemName.includes("buy now") ||
-        itemName.includes("pay later") ||
-        itemName.includes("invoices") ||
-        itemName.includes("payments")
-      ) {
-        categories["SIMPLIFY PAYMENTS"].push(item);
-      } else if (
-        itemName.includes("online booking") ||
-        itemName.includes("customer tracking") ||
-        itemName.includes("vagaro connect") ||
-        itemName.includes("notifications") ||
-        itemName.includes("live stream") ||
-        itemName.includes("mobile apps")
-      ) {
-        categories["ELEVATE CLIENT EXPERIENCE"].push(item);
-      } else {
-        categories["BUILD YOUR BRAND"].push(item);
-      }
-    });
+    const categories = groupFeatures(features);
 
     return (
       <div className="space-y-3">
-        {Object.entries(categories).map(([categoryTitle, items]) => {
+        {categories.map(([categoryTitle, items]) => {
           if (items.length === 0) return null;
 
           return (

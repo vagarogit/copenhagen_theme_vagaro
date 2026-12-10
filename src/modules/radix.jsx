@@ -6,6 +6,7 @@ import classNames from "classnames";
 
 import { PropTypes } from "prop-types";
 import { getContactSupportHref } from "../contactSupportLink";
+import { groupFeatures } from "./feature-menu";
 
 const NavigationMenuDemo = ({ navigationData = {} }) => {
   const {
@@ -174,15 +175,17 @@ const NavigationMenuDemo = ({ navigationData = {} }) => {
             </a>
             <div className="h-px bg-gray-400 max-w-[90%]" />
             <div className="grid grid-cols-1 col-span-1 md:grid-cols-2 xl:max-w-7xl mx-auto">
-              {businessTypes.fitness?.map((item) => (
-                <BusinessTypeItem
-                  key={item.id}
-                  href={formatLink(item.link)}
-                  title={item.name}
-                  icon={item.iconImage?.url}
-                  category="fitness"
-                />
-              ))}
+              {businessTypes.fitness
+                ?.filter((item) => item.link !== "fitness-software")
+                .map((item) => (
+                  <BusinessTypeItem
+                    key={item.id}
+                    href={formatLink(item.link)}
+                    title={item.name}
+                    icon={item.iconImage?.url}
+                    category="fitness"
+                  />
+                ))}
             </div>
           </div>
         </div>
@@ -196,148 +199,19 @@ const NavigationMenuDemo = ({ navigationData = {} }) => {
       return <div className="List fullwidth">Loading features...</div>;
     }
 
-    // Group features into 5 specific categories in the order they appear in if statements
-    const categoryOrder = [
-      "RUN YOUR BUSINESS",
-      "GROW YOUR BUSINESS",
-      "SIMPLIFY PAYMENTS",
-      "ELEVATE CLIENT EXPERIENCE",
-      "BUILD YOUR BRAND",
-    ];
-
-    const categories = {
-      "RUN YOUR BUSINESS": [],
-      "GROW YOUR BUSINESS": [],
-      "SIMPLIFY PAYMENTS": [],
-      "ELEVATE CLIENT EXPERIENCE": [],
-      "BUILD YOUR BRAND": [],
-    };
-
-    // Categorize features based on their names
-    features.forEach((item) => {
-      const itemName = item.name.toLowerCase();
-
-      if (
-        itemName.includes("calendar") ||
-        itemName.includes("payroll") ||
-        itemName.includes("e-prescribe") ||
-        itemName.includes("reports") ||
-        itemName.includes("rent collection") ||
-        itemName.includes("vera ai") ||
-        itemName.includes("forms")
-      ) {
-        categories["RUN YOUR BUSINESS"].push(item);
-      } else if (
-        itemName.includes("marketplace") ||
-        itemName.includes("online store") ||
-        itemName.includes("memberships") ||
-        itemName.includes("inventory") ||
-        itemName.includes("vagaro capital")
-      ) {
-        categories["GROW YOUR BUSINESS"].push(item);
-      } else if (
-        itemName.includes("paypro") ||
-        itemName.includes("pos") ||
-        itemName.includes("buy now") ||
-        itemName.includes("pay later") ||
-        itemName.includes("invoices") ||
-        itemName.includes("payments")
-      ) {
-        categories["SIMPLIFY PAYMENTS"].push(item);
-      } else if (
-        itemName.includes("online booking") ||
-        itemName.includes("customer tracking") ||
-        itemName.includes("vagaro connect") ||
-        itemName.includes("notifications") ||
-        itemName.includes("live stream") ||
-        itemName.includes("mobile apps")
-      ) {
-        categories["ELEVATE CLIENT EXPERIENCE"].push(item);
-      } else {
-        // Default to BUILD YOUR BRAND for MySite, Marketing, Design Services, Branded App
-        categories["BUILD YOUR BRAND"].push(item);
-      }
-    });
-
-    // Define sorting order for items within each category based on if statement order
-    const sortingPriority = {
-      "RUN YOUR BUSINESS": [
-        "calendar",
-        "payroll",
-        "e-prescribe",
-        "reports",
-        "rent collection",
-        "vera ai",
-        "forms",
-      ],
-      "GROW YOUR BUSINESS": [
-        "marketplace",
-        "online store",
-        "memberships",
-        "inventory",
-        "vagaro capital",
-      ],
-      "SIMPLIFY PAYMENTS": [
-        "paypro",
-        "pos",
-        "buy now",
-        "pay later",
-        "invoices",
-        "payments",
-      ],
-      "ELEVATE CLIENT EXPERIENCE": [
-        "online booking",
-        "customer tracking",
-        "vagaro connect",
-        "notifications",
-        "live stream",
-        "mobile apps",
-      ],
-      "BUILD YOUR BRAND": [], // No specific order for default category
-    };
-
-    // Sort items within each category based on the priority order
-    Object.keys(categories).forEach((categoryKey) => {
-      const priorities = sortingPriority[categoryKey];
-      if (priorities && priorities.length > 0) {
-        categories[categoryKey].sort((a, b) => {
-          const aName = a.name.toLowerCase();
-          const bName = b.name.toLowerCase();
-
-          // Find the priority index for each item
-          let aPriority = priorities.length; // Default to end if not found
-          let bPriority = priorities.length; // Default to end if not found
-
-          for (let i = 0; i < priorities.length; i++) {
-            if (aName.includes(priorities[i])) {
-              aPriority = i;
-              break;
-            }
-          }
-
-          for (let i = 0; i < priorities.length; i++) {
-            if (bName.includes(priorities[i])) {
-              bPriority = i;
-              break;
-            }
-          }
-
-          return aPriority - bPriority;
-        });
-      }
-    });
+    const categories = groupFeatures(features);
 
     return (
       <div className="List bg-white w-full fullwidth">
         <div className="grid grid-cols-5 gap-x-5 xl:container xl:max-w-7xl mx-auto">
-          {categoryOrder.map((categoryTitle) => (
+          {categories.map(([categoryTitle, items]) => (
             <div key={categoryTitle} className="space-y-1">
               <h3 className="text-base font-bold  text-primary uppercase text-nowrap">
                 {categoryTitle}
               </h3>
               <div className="h-px w-[85%] bg-gray-300" />
               <div className="space-y-1 mt-2">
-                {categories[categoryTitle].map((item) => (
+                {items.map((item) => (
                   <ListItem
                     key={item.id}
                     href={formatLink(item.link)}
