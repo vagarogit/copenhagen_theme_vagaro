@@ -485,50 +485,47 @@ const NavigationMenuDemo = ({ navigationData = {} }) => {
       {
         name: "PayPro",
         link: "terminal",
-        image:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/psvr1YnATyc5qhFhnA2C",
+        image: window.navigationImages["terminal"],
+      },
+      {
+        name: "PayPro & Go",
+        link: "paypro-and-go",
+        image: window.navigationImages["paypro-and-go"],
       },
       {
         name: "PayPro Duo",
         link: "terminal-dual-screen",
-        image:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/HmnLuvFRvysMT651PfNA",
+        image: window.navigationImages["terminal-dual-screen"],
       },
       {
         name: "PayPro Mini",
         link: "tablet",
-        image:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/EF6KDxjtS0KB25tz56QC",
+        image: window.navigationImages["tablet"],
       },
       {
         name: "Credit Card Reader",
         link: "credit-card-reader",
-        image:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/cmnxmndj2gvdh07lmhxffsfgp",
+        image: window.navigationImages["credit-card-reader"],
       },
       {
         name: "Pay Swivel Stand",
         link: "stand",
-        image:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/x8n2rFC6RxYCBMoAqRYh",
+        image: window.navigationImages["stand"],
       },
       {
         name: "QR Scanner",
         link: "barcode-scanner",
-        image:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/ZTBXIbbjRLyyWhTF7wrC",
+        image: window.navigationImages["barcode-scanner"],
       },
       {
         name: "Vagaro Printer",
         link: "thermal-receipt-printer",
-        image:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/TMW9IaXLQj6Uq8WrAir7",
+        image: window.navigationImages["thermal-receipt-printer"],
       },
       {
         name: "Cash Drawer",
         link: "cash-register",
-        image:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/mYof6RfARfKM5OJBozSE",
+        image: window.navigationImages["cash-register"],
       },
     ];
 
@@ -583,22 +580,24 @@ const NavigationMenuDemo = ({ navigationData = {} }) => {
         name: "Salon Multi-Location",
         link: "multi-location-salon-software",
         iconFrom: "salon-software",
-        fallbackIcon:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/X28jxRSPTI6HKZW8vtB9",
+        fallbackIcon: window.navigationImages["salon"],
       },
       {
         name: "Med Spa Multi-Location",
         link: "multi-location-medical-spa-software",
         iconFrom: "medical-spa-software",
-        fallbackIcon:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/AtAhRzEPSNeVXm6YABRk",
+        fallbackIcon: window.navigationImages["med-spa"],
       },
       {
         name: "Spa Multi-Location",
         link: "multi-location-spa-software",
         iconFrom: "spa-software",
-        fallbackIcon:
-          "https://us-west-2.graphassets.com/AalLHDRueT6SDLkGLppQVz/O4n9Y5DRtKkRTLh1XkmM",
+        fallbackIcon: window.navigationImages["spa"],
+      },
+      {
+        name: "Health & Wellness Multi-Location",
+        link: "multi-location-health-and-wellness-software",
+        icon: window.navigationImages["health-wellness"],
       },
     ];
 
@@ -628,13 +627,13 @@ const NavigationMenuDemo = ({ navigationData = {} }) => {
             <ChevronRightIcon className="w-4 h-4 text-primary flex-shrink-0" />
           </a>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {multiLocationItems.map((item) => (
               <BusinessTypeItem
                 key={item.name}
                 href={formatLink(item.link)}
                 title={item.name}
-                icon={resolveIcon(item.iconFrom, item.fallbackIcon)}
+                icon={item.icon || resolveIcon(item.iconFrom, item.fallbackIcon)}
               />
             ))}
           </div>

@@ -3,7 +3,7 @@ import { getContactSupportHref } from "./contactSupportLink";
 /**
  * Navigation Links Utility
  *
- * Fetches and renders navigation menu items from Hygraph CMS endpoint
+ * Loads and renders the bundled navigation snapshot
  * Creates dropdown mega menus for Business Types (beauty, wellness, fitness) and Features
  */
 
@@ -16,7 +16,7 @@ class NavigationLinksManager {
       ...options,
     };
 
-    // Global state management for smooth navigation
+    // Global state management for smooth navigation.
     this.activeMenu = null;
     this.menuStates = new Map();
 
@@ -1014,9 +1014,7 @@ window.NavigationLinksManager = NavigationLinksManager;
 
 // Initialize when DOM is ready
 document.addEventListener("DOMContentLoaded", function () {
-  // navdata.json is pre-fetched at build time by bin/fetch-nav-data.js and
-  // its asset URL is injected into the DOM by the header template, so the
-  // Hygraph endpoint is never shipped to the client.
+  // The header template supplies the Zendesk URL for the bundled snapshot.
   const navRoot = document.getElementById("radix-navigation-root");
   const NAV_DATA_URL = navRoot?.dataset.navdataUrl;
 

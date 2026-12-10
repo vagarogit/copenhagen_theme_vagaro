@@ -1,91 +1,94 @@
 #!/usr/bin/env node
-/**
- * Local dev script: fetches navigation data from Hygraph and writes it to
- * assets/navdata.json. Committing this file lets production load the nav data
- * without exposing the Hygraph endpoint client-side.
- *
- * Usage: `node bin/fetch-nav-data.js` (or `yarn fetch-nav-data`)
- */
-const fs = require("fs");
-const path = require("path");
+// Refresh the static Zendesk navigation snapshot with yarn fetch-nav-data.
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { randomUUID } = require("node:crypto");
 
-const HYGRAPH_ENDPOINT =
-  process.env.HYGRAPH_ENDPOINT ||
-  "https://us-west-2.cdn.hygraph.com/content/cld3gw4bb0hr001ue9afzcunb/master";
+// SVGs and aliases from the marketing app’s menu-icon registry.
+const { aliases, icons } = require("./menu-icons.json");
 
-const NAVIGATION_MENU_ID = "clezyiora1akc0an0g68whmx0";
+const endpoint = process.env.PAYLOAD_GRAPHQL_URL ||
+  "https://propages-atejfgcedghufzfv.a01.azurefd.net/api/graphql";
 
-const NAVIGATION_MENU_QUERY = `
-  query GetNavigationMenu($id: ID!) {
-    navigationMenu(where: { id: $id }) {
-      beautyItems   { id name link showInHomeTabs flagAsNew iconImage { id url } }
-      wellnessItems { id name link showInHomeTabs flagAsNew iconImage { id url } }
-      fitnessItems  { id name link showInHomeTabs flagAsNew iconImage { id url } }
-      featureItems  { id name description link showInHomeTabs flagAsNew iconImage { id url } }
+const query = `
+  fragment MenuItem on NavigationMenuItem {
+    id name link externalLink iconComponentKey svgName showInHomeTabs flagAsNew ignoreThisLocale
+    iconImage { id url }
+  }
+  query SupportNavigation {
+    navigationMenu: NavigationMenu(locale: en) {
+      beautyItems { ...MenuItem }
+      wellnessItems { ...MenuItem }
+      fitnessItems { ...MenuItem }
+      featureItems { ...MenuItem description }
+    }
+    trending: BlogPosts(locale: en, limit: 1, sort: "-publishedAt", where: {
+      postType: { equals: Learn }, category: { in: [Beauty] },
+      publishedAt: { exists: true }, _status: { equals: published }
+    }) {
+      docs { id title slug publishedAt coverImage { id url } }
+    }
+    pro: Updates(limit: 2, sort: "-date,-createdAt", where: {
+      type: { equals: pro }, _status: { equals: published }
+    }) {
+      docs { id title slug publishedAt: date coverImage { id url } }
     }
   }
 `;
 
-const RESOURCES_NAV_POSTS_QUERY = `
-  query GetResourcesNavPosts {
-    trendingPosts: blogPosts(
-      first: 1
-      where: { category_contains_some: [Beauty], postTypeSelect: Learn }
-      orderBy: date_DESC
-    ) {
-      id title slug publishedAt coverImage { id url }
-    }
-    proPosts: blogPostsConnection(
-      first: 2
-      where: { postTypeSelect: SalesUpdates }
-      orderBy: publishedAt_DESC
-    ) {
-      edges { node { id title slug publishedAt coverImage { id url } } }
-    }
-  }
-`;
+function media(image) {
+  return image?.url ? { id: image.id, url: new URL(image.url, endpoint).href } : null;
+}
 
-async function gql(query, variables) {
-  const res = await fetch(HYGRAPH_ENDPOINT, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables }),
-  });
-  if (!res.ok) {
-    throw new Error(`Hygraph request failed: ${res.status} ${res.statusText}`);
-  }
-  const json = await res.json();
-  if (json.errors) {
-    throw new Error(`Hygraph returned errors: ${JSON.stringify(json.errors)}`);
-  }
-  return json.data;
+function menuItem({ externalLink, ignoreThisLocale, iconComponentKey, svgName, ...item }) {
+  const key = (iconComponentKey || svgName || "").replace(/Icon$/, "")
+    .replace(/([A-Z])/g, "-$1").toLowerCase().replace(/^-/, "");
+  const svg = icons[key] || icons[aliases[(svgName || iconComponentKey || "").toLowerCase()]];
+  const uploaded = media(item.iconImage);
+  const iconImage = uploaded || (svg ? {
+    url: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+  } : null);
+  return { ...item, link: externalLink || item.link, iconImage };
 }
 
 async function main() {
-  const [menuData, postsData] = await Promise.all([
-    gql(NAVIGATION_MENU_QUERY, { id: NAVIGATION_MENU_ID }),
-    gql(RESOURCES_NAV_POSTS_QUERY),
-  ]);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) throw new Error(`Payload returned HTTP ${response.status}`);
+  const { data, errors } = await response.json();
+  if (errors?.length) throw new Error(errors.map((error) => error.message).join("\n"));
 
-  if (!menuData || !menuData.navigationMenu) {
-    throw new Error("No navigationMenu returned from Hygraph");
+  const navigationMenu = {};
+  for (const group of ["beautyItems", "wellnessItems", "fitnessItems", "featureItems"]) {
+    navigationMenu[group] = data.navigationMenu[group]
+      .filter((item) => !item.ignoreThisLocale)
+      .map(menuItem);
   }
-
-  const payload = {
+  if (!Object.values(navigationMenu).some((items) => items.length)) {
+    throw new Error("Payload returned an empty navigation menu");
+  }
+  const posts = (items) => items.map((post) => ({ ...post, coverImage: media(post.coverImage) }));
+  const snapshot = {
     fetchedAt: new Date().toISOString(),
-    navigationMenu: menuData.navigationMenu,
-    resourcesNavPosts: {
-      trendingPosts: postsData.trendingPosts || [],
-      proPosts: (postsData.proPosts?.edges || []).map((edge) => edge.node),
-    },
+    navigationMenu,
+    resourcesNavPosts: { trendingPosts: posts(data.trending.docs), proPosts: posts(data.pro.docs) },
   };
-
-  const outPath = path.join(__dirname, "..", "assets", "navdata.json");
-  fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n");
-  console.log(`Wrote ${outPath}`);
+  const destination = path.join(__dirname, "..", "assets", "navdata.json");
+  const temporary = `${destination}.${randomUUID()}.tmp`;
+  try {
+    await fs.writeFile(temporary, JSON.stringify(snapshot, null, 2) + "\n");
+    await fs.rename(temporary, destination);
+  } finally {
+    await fs.rm(temporary, { force: true });
+  }
+  console.log(`Updated ${destination}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
 });
