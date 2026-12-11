@@ -138,7 +138,13 @@ function storeOpen(open: boolean) {
   }
 }
 
-function VeraChat({ config }: { config: VeraChatConfig }) {
+function VeraChat({
+  config,
+  desktopAvatarUrl,
+}: {
+  config: VeraChatConfig;
+  desktopAvatarUrl?: string;
+}) {
   const [open, setOpen] = useState(
     () => (config.isPanelOpen ?? false) || readStoredOpen()
   );
@@ -246,21 +252,29 @@ function VeraChat({ config }: { config: VeraChatConfig }) {
           // through the PNG's transparency as a red ring around the face.
           className="fixed right-5 bottom-[calc(1.25rem+var(--vera-bottom-extra,0px)+env(safe-area-inset-bottom,0px))] z-40 sm:z-50 flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-transparent shadow-lg transition-transform hover:scale-105"
         >
-          <img
-            alt="Vera"
-            className="vera-avatar__img w-full h-full rounded-full object-cover"
-            src={VERA_LAUNCHER_AVATAR}
-          />
+          <picture className="contents">
+            {desktopAvatarUrl && (
+              <source media="(min-width: 640px)" srcSet={desktopAvatarUrl} />
+            )}
+            <img
+              alt="Vera"
+              className="vera-avatar__img w-full h-full rounded-full object-cover"
+              src={VERA_LAUNCHER_AVATAR}
+            />
+          </picture>
         </button>
       )}
     </>
   );
 }
 
-export function renderVeraChat(config: VeraChatConfig) {
+export function renderVeraChat(
+  config: VeraChatConfig,
+  options: { desktopAvatarUrl?: string } = {}
+) {
   const container = document.createElement("div");
   container.id = "vera-chat-root";
   document.body.appendChild(container);
 
-  createRoot(container).render(<VeraChat config={config} />);
+  createRoot(container).render(<VeraChat config={config} desktopAvatarUrl={options.desktopAvatarUrl} />);
 }

@@ -368,6 +368,9 @@
         // onMessageSent: (m) => console.log("[VeraDebug] message sent:", m),
         // onMessageReceived: (m) =>
           // console.log("[VeraDebug] message received:", m),
+      }, {
+        // Desktop (>= 640px) launcher icon; mobile keeps the default avatar.
+        desktopAvatarUrl: "{{asset 'SantaVera.png'}}",
       });
     } catch (error) {
       console.warn("Failed to load vera-chat module:", error);
